@@ -1,0 +1,16 @@
+{
+  "name": "tetherdsl",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "d": "node src/index.ts"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  }
+}

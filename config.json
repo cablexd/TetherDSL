@@ -1,0 +1,9 @@
+{
+    "debug": {
+        "pluginLifecycleLogs": false
+    },
+    "plugins": [
+        "./test-plugins/discord"
+    ],
+    "pluginConfig": {}
+}

@@ -7,16 +7,32 @@ await loadPlugins()
 await startPlugins()
 
 const routine: Routine = {
-    args: {
+    name: 'test',
+    inputs: {
         type: 'object',
         properties: {}
     },
     steps: [
         {
-            action: 'discord:message.send',
+            action: 'core:set',
+            args: {
+                variable: 'test',
+                value: {
+                    type: 'core:select',
+                    path: '[1]',
+                    value: [[''], [], []]
+                }
+            }
+        },
+        {
+            action: 'core:message.send',
             args: {
                 content: {
-                    type: 'core:testValue'
+                    type: 'core:concat',
+                    values: {
+                        type: 'core:get',
+                        variable: 'test'
+                    }
                 }
             }
         }
@@ -29,7 +45,7 @@ validateRoutine(routine)
 
 console.info('\nRunning routine\n')
 
-await runRoutine(routine)
+await runRoutine(routine, { someText: 'yay' })
 
 console.info('\nStopping plugins\n')
 

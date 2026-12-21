@@ -1,4 +1,4 @@
-import type { AdvancedExpression, ConstantAdvancedExpression, ActionArgs, ConstantExpression, EvaluatorCall, Step, EvaluatorArgs } from './types/Expression.ts'
+import type { AdvancedExpression, ConstantAdvancedExpression, ActionArgs, ConstantExpression, EvaluatorCall, Step, EvaluatorArgs, Expression } from './types/Expression.ts'
 import type { EvaluateContext } from './types/Evaluator.ts'
 import type { RunContext } from './types/Action.ts'
 import type { Routine } from './types/Routine.ts'
@@ -31,7 +31,7 @@ async function evaluateEvaluatorCall(expression: EvaluatorCall, scope: RunScope)
         const returnValue = await evaluator.evaluate(context)
 
         try {
-            inferTypeAndValidate(returnValue, evaluator.returnType as ExpressionType, null) // validate return value against return type contract
+            inferTypeAndValidate(returnValue, expression.$returnType as ExpressionType, null) // validate return value against return type contract
         } catch (err) {
             throw new Error(`Evaluator "${expression.type}" returned value with unexpected type`, { cause: err })
         }
@@ -59,6 +59,7 @@ async function evaluateExpression(expression: AdvancedExpression, scope: RunScop
     }
     if (typeof expression === 'object') {
         for (let [k, v] of Object.entries(expression)) {
+            if (k.startsWith('$')) continue // skip metadata property
             expression[k] = await evaluateExpression(v, scope)
         }
     }
@@ -120,8 +121,21 @@ async function runStep(step: Step, scope: RunScope) {
     }
 }
 
-export async function runRoutine(routine: Routine) {
+export async function runRoutine(routine: Routine, inputs?: Expression) {
     const scope = new RunScope()
+
+    if (routine.inputs != null) {
+        // validate and store inputs
+        inputs ??= {}
+
+        try {
+            inferTypeAndValidate(inputs, routine.inputs, null)
+        } catch (err) {
+            throw new Error(`Invalid routine inputs for routine "${routine.name}"`, { cause: err })
+        }
+
+        scope.getShared().routineInputs = inputs
+    }
 
     for (let step of routine.steps) {
         await runStep(step, scope)

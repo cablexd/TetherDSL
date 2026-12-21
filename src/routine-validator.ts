@@ -58,16 +58,16 @@ function getEvaluatorCallReturnType(evaluatorCall: EvaluatorCall, scope: CheckSc
         })
     }
 
-    if (typeof evaluator.returnType === 'function') {
+    if (evaluatorCall.$returnType == null) {
         // get and save return type
-        evaluator.returnType = evaluator.returnType({
+        (evaluatorCall as any).$returnType = (typeof evaluator.returnType === 'function') ? evaluator.returnType({
             args,
             getType: expression => inferTypeAndValidate(expression, null, scope) as ExpressionType,
             scope
-        })
+        }) : evaluator.returnType
     }
 
-    return evaluator.returnType
+    return (evaluatorCall as any).$returnType
 }
 
 /*
@@ -111,6 +111,7 @@ export function validateTypeAgainstSchema(type: AdvancedExpressionType, schema: 
 /*
     Check expression value directly against a schema.
     If no schema is provided then the function serves only as a type inferrer.
+    Scope can be null if the expression whose type is being inferred has no evaluator calls.
 */
 export function inferTypeAndValidate(value: AdvancedExpression, schema: AdvancedExpressionInputSchema | null, scope: CheckScope | null): AdvancedExpressionType {
     if (value == null) throw new Error('Null expression')
@@ -270,6 +271,10 @@ function validateStep(step: Step, scope: CheckScope) {
 
 export function validateRoutine(routine: Routine) {
     const scope = new CheckScope()
+
+    if (routine.inputs != null) {
+        scope.getShared().routineInputSchema = routine.inputs
+    }
 
     for (let step of routine.steps) {
         validateStep(step, scope)

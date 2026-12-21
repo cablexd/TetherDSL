@@ -1,12 +1,21 @@
 import { validateTypeAgainstSchema } from '../routine-validator.ts'
-import type { ExpressionType } from '../types/ExpressionType.ts'
+import type { ExpressionType, ObjectRoutineInputSchema } from '../types/ExpressionType.ts'
+
+class Shared {
+    public routineInputSchema: ObjectRoutineInputSchema = {
+        type: 'object',
+        properties: {}
+    }
+}
 
 export default class CheckScope {
     private parent: CheckScope | null
     private variablesTypes: Map<string, ExpressionType> = new Map()
+    private shared: Shared
 
-    constructor(v?: CheckScope) {
-        this.parent = v ?? null
+    constructor(parent?: CheckScope) {
+        this.parent = parent ?? null
+        this.shared = (parent == null) ? new Shared() : parent.shared
     }
 
     public getVariableType(name: string): ExpressionType | null {
@@ -26,5 +35,9 @@ export default class CheckScope {
                 throw new Error('Cannot redefine variable type')
             }
         }
+    }
+
+    public getShared(): Shared {
+        return this.shared
     }
 }

@@ -44,8 +44,6 @@ async function loadPlugin(pluginPath: string) {
 }
 
 export async function loadPlugins() {
-    await loadPlugin(path.join('src', 'core-plugin'))
-
     for (let pluginPath of config.plugins) {
         await loadPlugin(pluginPath)
     }

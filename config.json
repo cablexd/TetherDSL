@@ -3,7 +3,7 @@
         "pluginLifecycleLogs": false
     },
     "plugins": [
-        "./test-plugins/discord"
+        "./src/core-plugin"
     ],
     "pluginConfig": {}
 }

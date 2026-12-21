@@ -34,6 +34,24 @@ export interface ObjectAdvancedExpressionType {
 
 export type AdvancedExpressionType = ScalarAdvancedExpressionType | ArrayAdvancedExpressionType | ObjectAdvancedExpressionType
 
+// ROUTINE INPUT SCHEMA
+
+export interface ScalarRoutineInputSchema {
+    type: 'boolean' | 'integer' | 'number' | 'string'
+}
+
+export interface ArrayRoutineInputSchema {
+    type: 'array'
+    items: RoutineInputSchema
+}
+
+export interface ObjectRoutineInputSchema {
+    type: 'object'
+    properties: Record<string, RoutineInputSchema>
+}
+
+export type RoutineInputSchema = ScalarRoutineInputSchema | ArrayRoutineInputSchema | ObjectRoutineInputSchema
+
 // EXPRESSION INPUT SCHEMA
 
 export interface ScalarExpressionInputSchema {

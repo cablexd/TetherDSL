@@ -14,7 +14,6 @@ export const EVENTS = {
 }
 
 export async function start({ config, fireEvent }) {
-    console.log(config)
     setInterval(() => {
         fireEvent('test', {
             someText: 'is this working'

@@ -59,18 +59,20 @@ export function assertPlugin(value: any): asserts value is Plugin {
 }
 
 function assertConfigSchema(value: any): asserts value is ConfigSchema {
-    const isJsonValue = (val: any) => Array.isArray(val) || ['boolean', 'number', 'string'].includes(typeof val)
+    const isJsonValue = (v: any) => v === null || Array.isArray(v) || ['boolean', 'number', 'string'].includes(typeof v)
 
     if (!isPlainObject(value)) throw new Error('Must be an object')
 
-    if ('description' in value || 'defaultValue' in value) throw new Error('Properties "description" and "defaultValue" cannot be used as keys of other config properties')
+    if ('description' in value || 'defaultValue' in value) throw new Error('Properties "description" and "defaultValue" cannot be used as keys of config properties')
 
     for (let valueProperty of Object.values(value)) {
-        if ('description' in valueProperty && 'defaultValue' in valueProperty) {
-            // is config property
+        if ('description' in valueProperty || 'defaultValue' in valueProperty) {
+            if ('description' in valueProperty && 'defaultValue' in valueProperty) {
+                // is config property
 
-            if (typeof valueProperty.description !== 'string') throw new Error('Property "description" must be a string')
-            if (!isJsonValue(value.defaultValue)) throw new Error('Property "defaultValue" must be a boolean, number, string, or array')
+                if (typeof valueProperty.description !== 'string') throw new Error('Property "description" must be a string')
+                if (!isJsonValue(valueProperty.defaultValue)) throw new Error('Property "defaultValue" must be a boolean, number, string, or array')
+            } else throw new Error('Properties "description" and "defaultValue" must either both be specified or neither')
         } else {
             // is object holding config properties values
             assertConfigSchema(valueProperty)

@@ -1,7 +1,7 @@
 import type { ConstantExpression } from './Expression.ts'
 import type { ObjectExpressionType } from './ExpressionType.ts'
 
-type JsonValue = boolean | number | string | null | JsonValue[]
+type JsonValue = null | boolean | number | string | null | JsonValue[]
 
 type ConfigProperty = {
     description: string

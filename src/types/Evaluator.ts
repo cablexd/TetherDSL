@@ -3,11 +3,11 @@ import RunScope from '../models/RunScope.ts'
 import type Callable from './Callable.ts'
 import type { ConstantExpression, EvaluatorArgs, Expression } from './Expression.ts'
 import type { ExpressionType, ObjectExpressionInputSchema } from './ExpressionType.ts'
-import type { PluginConfig } from './Plugin.ts'
+import type { ConfigSchema } from './Plugin.ts'
 
 export interface EvaluateContext {
     args: EvaluatorArgs
-    config: PluginConfig
+    config: ConfigSchema
     env: Record<string, string>
     evaluate: null | ((value: Expression) => Promise<ConstantExpression>)
     scope: RunScope

@@ -3,11 +3,11 @@ import RunScope from '../models/RunScope.ts'
 import type Callable from './Callable.ts'
 import type { ActionArgs, AdvancedExpression, ConstantExpression, Expression, Step } from './Expression.ts'
 import type { AdvancedExpressionType, ObjectAdvancedExpressionInputSchema } from './ExpressionType.ts'
-import type { PluginConfig } from './Plugin.ts'
+import type { ConfigSchema } from './Plugin.ts'
 
 export interface RunContext {
     args: ActionArgs
-    config: PluginConfig
+    config: ConfigSchema
     env: Record<string, string>
     evaluate: null | ((value: Expression) => Promise<ConstantExpression>)
     runSubroutine: (key: PropertyKey) => Promise<void>

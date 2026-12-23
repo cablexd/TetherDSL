@@ -3,10 +3,84 @@ import type Callable from './types/Callable.ts'
 import type Evaluator from './types/Evaluator.ts'
 import type { AdvancedExpression, EvaluatorCall, Step } from './types/Expression.ts'
 import type { AdvancedExpressionInputSchema, AdvancedExpressionType, ExpressionInputSchema, ExpressionType, RoutineInputSchema, ScalarExpressionInputSchema } from './types/ExpressionType.ts'
+import type Plugin from './types/Plugin.ts'
+import type { ConfigSchema } from './types/Plugin.ts'
 import type Routine from './types/Routine.ts'
 
 export function isPlainObject(value: any): value is Record<PropertyKey, any> {
     return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+// PLUGIN
+
+export function assertPlugin(value: any): asserts value is Plugin {
+    if (!isPlainObject(value)) throw new Error('Must be an object')
+
+    // name
+
+    if (!('NAME' in value)) throw new Error('Missing required field "NAME"')
+    if (typeof value.NAME !== 'string') throw new Error('Field "name" must be a string')
+    if (!/^[a-zA-Z]+$/.test(value.NAME)) throw new Error('Field "NAME" must contain only upper and lower case letters')
+
+    // config schema
+
+    if (!('CONFIG_SCHEMA' in value)) throw new Error('Missing required field "CONFIG_SCHEMA"')
+
+    try {
+        assertConfigSchema(value.CONFIG_SCHEMA)
+    } catch (err) {
+        throw new Error('Invalid field "CONFIG_SCHEMA" - malformed config schema', { cause: err })
+    }
+
+    // env keys
+
+    if (!('ENV_KEYS' in value)) throw new Error('Missing required field "ENV_KEYS"')
+    if (!Array.isArray(value.ENV_KEYS) || value.ENV_KEYS.some(v => typeof v !== 'string')) throw new Error('Field "ENV_KEYS" must be a string array')
+
+    // events
+
+    if (!('EVENTS' in value)) throw new Error('Missing required field "EVENTS"')
+    if (!isPlainObject(value.EVENTS)) throw new Error('Field "EVENTS" must be an object')
+
+    for (let v of Object.values(value.EVENTS)) {
+        try {
+            assertExpressionType(v)
+        } catch (err) {
+            throw new Error('Invalid field "EVENTS" - malformed expression type', { cause: err })
+        }
+
+        if (v.type !== 'object') throw new Error('Top-level expression types in field "EVENTS" must have type "object"')
+    }
+
+    // start
+
+    if (!('start' in value)) throw new Error('Missing required field "start"')
+    if (typeof value.start !== 'function') throw new Error('Field "start" must be a function')
+
+    // stop
+
+    if (!('stop' in value)) throw new Error('Missing required field "stop"')
+    if (typeof value.stop !== 'function') throw new Error('Field "stop" must be a function')
+}
+
+function assertConfigSchema(value: any): asserts value is ConfigSchema {
+    const isJsonValue = (val: any) => Array.isArray(val) || ['boolean', 'number', 'string'].includes(typeof val)
+
+    if (!isPlainObject(value)) throw new Error('Must be an object')
+
+    if ('description' in value || 'defaultValue' in value) throw new Error('Properties "description" and "defaultValue" cannot be used as keys of other config properties')
+
+    for (let valueProperty of Object.values(value)) {
+        if ('description' in valueProperty && 'defaultValue' in valueProperty) {
+            // is config property
+
+            if (typeof valueProperty.description !== 'string') throw new Error('Property "description" must be a string')
+            if (!isJsonValue(value.defaultValue)) throw new Error('Property "defaultValue" must be a boolean, number, string, or array')
+        } else {
+            // is object holding config properties values
+            assertConfigSchema(valueProperty)
+        }
+    }
 }
 
 // CALLABLE

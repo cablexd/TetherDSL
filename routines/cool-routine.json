@@ -3,7 +3,7 @@
     "inputSchema": {
         "type": "object",
         "properties": {
-            "a": {
+            "someText": {
                 "type": "string"
             }
         }
@@ -17,7 +17,7 @@
             "args": {
                 "content": {
                     "type": "core:select",
-                    "path": "a",
+                    "path": "someText",
                     "value": {
                         "type": "core:routineInput"
                     }

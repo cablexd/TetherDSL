@@ -6,5 +6,7 @@
     "plugins": [
         "./src/core-plugin"
     ],
-    "pluginConfig": {}
+    "pluginConfig": {
+        "core": {}
+    }
 }

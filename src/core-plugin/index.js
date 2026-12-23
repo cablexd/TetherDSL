@@ -1,12 +1,13 @@
 export const NAME = 'core'
 
-export const CONFIG = {}
+export const CONFIG_SCHEMA = {}
+export const ENV_KEYS = []
 
 export const EVENTS = {
     'test': {
         type: 'object',
         properties: {
-            a: {
+            someText: {
                 type: 'string'
             }
         }
@@ -16,7 +17,7 @@ export const EVENTS = {
 export async function start({ config, env, fireEvent }) {
     setInterval(() => {
         fireEvent('test', {
-            a: 'is this working'
+            someText: 'is this working'
         })
     }, 3000)
 

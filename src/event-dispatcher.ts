@@ -2,9 +2,9 @@ import { runRoutine } from './routine-executor.ts'
 import { getRoutines } from './routine-manager.ts'
 import { inferTypeAndValidate } from './routine-validator.ts'
 import type { ConstantExpression } from './types/Expression.ts'
-import type Plugin from './types/Plugin.ts'
+import type PluginInternal from './types/PluginInternal.ts'
 
-export async function dispatchEvent(unqualifiedEventName: string, senderPlugin: Plugin, args: ConstantExpression) {
+export async function dispatchEvent(unqualifiedEventName: string, senderPlugin: PluginInternal, args: ConstantExpression) {
     const qualifiedEventName = `${senderPlugin.name}:${unqualifiedEventName}`
 
     console.info(`Dispatching event "${qualifiedEventName}"...`)

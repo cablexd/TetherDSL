@@ -3,12 +3,12 @@ import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import config from '../config.json' with { type: 'json' }
 import { dispatchEvent } from './event-dispatcher.ts'
-import { assertAction, assertEvaluator } from './type-checking.ts'
+import { assertAction, assertEvaluator, assertPlugin } from './type-checking.ts'
 import type Action from './types/Action.ts'
 import type Evaluator from './types/Evaluator.ts'
-import type Plugin from './types/Plugin.ts'
+import type PluginInternal from './types/PluginInternal.ts'
 
-const plugins: Record<string, Plugin> = {} // name, plugin
+const plugins: Record<string, PluginInternal> = {} // name, plugin
 
 export async function setupPlugins() {
     await loadPlugins()
@@ -30,11 +30,11 @@ async function loadPlugins() {
         try {
             const pluginModule = await import(pathToFileURL(path.join(path.resolve(pluginPath), 'index.js')).toString())
 
-            // TODO: assert plugin (validate)
+            assertPlugin(pluginModule)
 
-            const plugin: Plugin = {
+            const plugin: PluginInternal = {
                 name: pluginModule.NAME,
-                configProperties: pluginModule.CONFIG,
+                configSchema: pluginModule.CONFIG_SCHEMA,
                 events: pluginModule.EVENTS,
                 config: (config.pluginConfig as any)[pluginModule.NAME],
                 env: {}, // TODO
@@ -91,7 +91,7 @@ async function startPlugins() {
     }
 }
 
-async function loadActions(plugin: Plugin) {
+async function loadActions(plugin: PluginInternal) {
     const entries = await readdir(`${plugin.path}/actions`, { recursive: true, withFileTypes: true })
 
     for (const entry of entries) {
@@ -116,7 +116,7 @@ async function loadActions(plugin: Plugin) {
     }
 }
 
-async function loadEvaluators(plugin: Plugin) {
+async function loadEvaluators(plugin: PluginInternal) {
     const entries = await readdir(`${plugin.path}/evaluators`, { recursive: true, withFileTypes: true })
 
     for (const entry of entries) {
@@ -165,19 +165,19 @@ export async function stopPlugins() {
     }
 }
 
-export function getPlugin(name: string): Plugin | null {
+export function getPlugin(name: string): PluginInternal | null {
     const plugin = plugins[name]
     return (plugin != null && plugin.active) ? plugin : null
 }
 
-export function getAction(qualifiedActionName: string): { action: Action | null, plugin: Plugin | null } {
+export function getAction(qualifiedActionName: string): { action: Action | null, plugin: PluginInternal | null } {
     const [pluginName, actionName] = qualifiedActionName.split(':')
     const plugin = getPlugin(pluginName)
     const action = plugin?.actions?.[actionName] ?? null
     return { action, plugin }
 }
 
-export function getEvaluator(qualifiedEvaluatorName: string): { evaluator: Evaluator | null, plugin: Plugin | null } {
+export function getEvaluator(qualifiedEvaluatorName: string): { evaluator: Evaluator | null, plugin: PluginInternal | null } {
     const [pluginName, evaluatorName] = qualifiedEvaluatorName.split(':')
     const plugin = getPlugin(pluginName)
     const evaluator = plugin?.evaluators?.[evaluatorName] ?? null

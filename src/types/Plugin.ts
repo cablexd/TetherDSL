@@ -16,13 +16,11 @@ export default interface Plugin {
     NAME: string
 
     CONFIG_SCHEMA: ConfigSchema
-    ENV_KEYS: string[]
 
     EVENTS: Record<string, ObjectExpressionType>
 
     start: (v: {
         config: any,
-        env: Record<string, string>,
         fireEvent: (name: string, args: Record<string, ConstantExpression>) => Promise<void>
     }) => Promise<void>
 

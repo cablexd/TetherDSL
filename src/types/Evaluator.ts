@@ -8,7 +8,6 @@ import type { ConfigSchema } from './Plugin.ts'
 export interface EvaluateContext {
     args: EvaluatorArgs
     config: ConfigSchema
-    env: Record<string, string>
     evaluate: null | ((value: Expression) => Promise<ConstantExpression>)
     scope: RunScope
 }

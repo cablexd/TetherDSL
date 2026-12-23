@@ -17,7 +17,7 @@ export default {
             }
         }
     },
-    run: async ({ args, config, env, runSubroutine }) => {
+    run: async ({ args, config, runSubroutine }) => {
         return {
             someKey: 'some value' // can be assigned to variables
         }

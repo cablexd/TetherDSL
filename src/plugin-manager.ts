@@ -1,4 +1,4 @@
-import { readdir } from 'node:fs/promises'
+import { readdir, readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import config from '../config.json' with { type: 'json' }
@@ -37,7 +37,6 @@ async function loadPlugins() {
                 configSchema: pluginModule.CONFIG_SCHEMA,
                 events: pluginModule.EVENTS,
                 config: (config.pluginConfig as any)[pluginModule.NAME],
-                env: {}, // TODO
                 actions: {},
                 evaluators: {},
                 start: pluginModule.start,
@@ -73,7 +72,6 @@ async function startPlugins() {
         try {
             await plugin.start({
                 config: (config.pluginConfig as any)[plugin.name] as any,
-                env: {}, // TODO
                 fireEvent: async (eventName, args) => {
                     try {
                         await dispatchEvent(eventName, plugin, args)

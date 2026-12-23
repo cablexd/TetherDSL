@@ -8,7 +8,6 @@ import type { ConfigSchema } from './Plugin.ts'
 export interface RunContext {
     args: ActionArgs
     config: ConfigSchema
-    env: Record<string, string>
     evaluate: null | ((value: Expression) => Promise<ConstantExpression>)
     runSubroutine: (key: PropertyKey) => Promise<void>
     scope: RunScope

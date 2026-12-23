@@ -32,11 +32,6 @@ export function assertPlugin(value: any): asserts value is Plugin {
         throw new Error('Invalid field "CONFIG_SCHEMA" - malformed config schema', { cause: err })
     }
 
-    // env keys
-
-    if (!('ENV_KEYS' in value)) throw new Error('Missing required field "ENV_KEYS"')
-    if (!Array.isArray(value.ENV_KEYS) || value.ENV_KEYS.some(v => typeof v !== 'string')) throw new Error('Field "ENV_KEYS" must be a string array')
-
     // events
 
     if (!('EVENTS' in value)) throw new Error('Missing required field "EVENTS"')

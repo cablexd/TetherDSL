@@ -12,7 +12,7 @@ export const EVENTS = [
     'aThing.delete'
 ]
 
-export async function start({ config, env, fireEvent }) {
+export async function start({ config, fireEvent }) {
     // on process start
     // validate config and environment variables
     // can throw error to signify that plugin could not start successfully

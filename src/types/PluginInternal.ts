@@ -14,16 +14,13 @@ export default interface PluginInternal {
 
     path: string
     active: boolean
-
     config: Record<string, any>
-    env: Record<string, string>
 
     actions: Record<string, Action>
     evaluators: Record<string, Evaluator>
 
     start: (v: {
         config: any,
-        env: Record<string, string>,
         fireEvent: (name: string, args: Record<string, ConstantExpression>) => Promise<void>
     }) => Promise<void>
 

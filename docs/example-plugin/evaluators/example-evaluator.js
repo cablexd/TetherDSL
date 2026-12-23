@@ -24,7 +24,7 @@ export default {
         }
     },
     returnType: 'string',
-    run: async ({ args, config, env }) => {
+    run: async ({ args, config }) => {
         return 'some value'
     }
 }

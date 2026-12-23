@@ -2,16 +2,26 @@
     "name": "coolRoutine",
     "inputSchema": {
         "type": "object",
-        "properties": {}
+        "properties": {
+            "a": {
+                "type": "string"
+            }
+        }
     },
     "onEvents": [
         "core:test"
     ],
     "steps": [
         {
-            "action": "core:message",
+            "action": "core:message.send",
             "args": {
-                "content": "hello, world!"
+                "content": {
+                    "type": "core:select",
+                    "path": "a",
+                    "value": {
+                        "type": "core:routineInput"
+                    }
+                }
             }
         }
     ]

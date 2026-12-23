@@ -2,6 +2,7 @@ import { readdir } from 'node:fs/promises'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import config from '../config.json' with { type: 'json' }
+import { dispatchEvent } from './event-dispatcher.ts'
 import { assertAction, assertEvaluator } from './type-checking.ts'
 import type Action from './types/Action.ts'
 import type Evaluator from './types/Evaluator.ts'
@@ -58,7 +59,7 @@ async function loadPlugins() {
 
             log(`Loaded actions & evaluators for plugin "${plugin.name}"`)
         } catch (err) {
-            console.error(`An error occured while trying to load plugin "${pluginPath}"`, { cause: err })
+            console.error(`An error occured while trying to load plugin "${pluginPath}":`, err)
         }
     }
 }
@@ -73,7 +74,13 @@ async function startPlugins() {
             await plugin.start({
                 config: (config.pluginConfig as any)[plugin.name] as any,
                 env: {}, // TODO
-                fireEvent: (name, args) => { console.info(`Firing event "${name}"`) }
+                fireEvent: async (eventName, args) => {
+                    try {
+                        await dispatchEvent(eventName, plugin, args)
+                    } catch (err) {
+                        console.error(`Unable to dispatch event "${eventName}":`, err)
+                    }
+                }
             })
 
             plugin.active = true
@@ -104,7 +111,7 @@ async function loadActions(plugin: Plugin) {
 
             plugin.actions[action.name] = action
         } catch (err) {
-            console.error(`Unable to register action "${filePath}" in plugin "${plugin.name}"`, { cause: err })
+            console.error(`Unable to register action "${filePath}" in plugin "${plugin.name}":`, err)
         }
     }
 }
@@ -134,7 +141,7 @@ async function loadEvaluators(plugin: Plugin) {
 
             plugin.evaluators[evaluator.name] = evaluator
         } catch (err) {
-            console.error(`Unable to register evaluator "${filePath}" in plugin "${plugin.name}"`, { cause: err })
+            console.error(`Unable to register evaluator "${filePath}" in plugin "${plugin.name}":`, err)
         }
     }
 }

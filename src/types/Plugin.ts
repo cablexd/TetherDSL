@@ -3,6 +3,7 @@
 import type Action from './Action.ts'
 import type Evaluator from './Evaluator.ts'
 import type { ConstantExpression } from './Expression.ts'
+import type { ObjectExpressionType } from './ExpressionType.ts'
 
 type JsonValue = boolean | number | string | null | JsonValue[] | { [key: string]: JsonValue }
 
@@ -19,7 +20,7 @@ export default interface Plugin {
     name: string
 
     configProperties: ConfigProperties
-    events: string[]
+    events: Record<string, ObjectExpressionType>
 
     path: string
     active: boolean

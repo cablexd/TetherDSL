@@ -6,6 +6,6 @@ await setupPlugins()
 
 await loadRoutines()
 
-await run()
+// await run()
 
-await stopPlugins()
+// await stopPlugins()

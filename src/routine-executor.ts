@@ -124,20 +124,20 @@ async function runStep(step: Step, scope: RunScope) {
     }
 }
 
-export async function runRoutine(routine: Routine, inputs?: Expression) {
+export async function runRoutine(routine: Routine, args?: Expression) {
     const scope = new RunScope()
 
     if (routine.inputSchema != null) {
         // validate and store inputs
-        inputs ??= {}
+        args ??= {}
 
         try {
-            inferTypeAndValidate(inputs, routine.inputSchema, null)
+            inferTypeAndValidate(args, routine.inputSchema, null)
         } catch (err) {
             throw new Error(`Invalid input for routine "${routine.name}"`, { cause: err })
         }
 
-        scope.getShared().routineInput = inputs
+        scope.getShared().routineInput = args
     }
 
     for (let step of routine.steps) {

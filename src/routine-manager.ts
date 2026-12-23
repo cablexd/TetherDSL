@@ -3,6 +3,7 @@ import path from 'node:path'
 import config from '../config.json' with { type: 'json' }
 import { assertRoutine } from './type-checking.ts'
 import type Routine from './types/Routine.ts'
+import { validateRoutine } from './routine-validator.ts'
 
 const routines: Record<string, Routine> = {} // name, plugin
 
@@ -30,14 +31,24 @@ export async function loadRoutines() {
 
             assertRoutine(routine)
 
+            try {
+                validateRoutine(routine)
+            } catch (err) {
+                throw new Error('Invalid steps', { cause: err })
+            }
+
             if (routines[routine.name] != null) throw new Error(`Duplicate routine name: "${routine.name}"`)
 
             routines[routine.name] = routine
             log(`Loaded routine "${filePath}"`)
         } catch (err) {
-            console.error(`An error occured while trying to load routine "${filePath}"`, { cause: err })
+            console.error(`Unable to load routine "${filePath}":`, err)
         }
     }
+}
+
+export function getRoutines(): Routine[] {
+    return Object.values(routines)
 }
 
 export function getRoutine(name: string): Routine | null {

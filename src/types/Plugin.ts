@@ -2,7 +2,7 @@
 
 import type Action from './Action.ts'
 import type Evaluator from './Evaluator.ts'
-import { type ConstantExpression } from './Expression.ts'
+import type { ConstantExpression } from './Expression.ts'
 
 type JsonValue = boolean | number | string | null | JsonValue[] | { [key: string]: JsonValue }
 

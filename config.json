@@ -1,7 +1,7 @@
 {
     "debug": {
-        "pluginLifecycleLogs": false,
-        "routineLifecycleLogs": false
+        "pluginLifecycleLogs": true,
+        "routineLifecycleLogs": true
     },
     "plugins": [
         "./src/core-plugin"

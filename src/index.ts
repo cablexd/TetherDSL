@@ -1,45 +1,11 @@
-import { loadPlugins, startPlugins, stopPlugins } from './plugin-manager.ts'
-import { runRoutine } from './routine-executor.ts'
-import { validateRoutine } from './routine-validator.ts'
-import type Routine from './types/Routine.ts'
+import { run } from './test.ts'
+import { setupPlugins, stopPlugins } from './plugin-manager.ts'
+import { loadRoutines } from './routine-manager.ts'
 
-await loadPlugins()
-await startPlugins()
+await setupPlugins()
 
-const routine: Routine = {
-    name: 'test',
-    inputSchema: {
-        type: 'object',
-        properties: {
-            someText: {
-                type: 'string'
-            }
-        }
-    },
-    steps: [
-        {
-            action: 'core:message.send',
-            args: {
-                content: {
-                    type: 'core:select',
-                    path: 'someText',
-                    value: {
-                        type: 'core:routineInput'
-                    }
-                }
-            }
-        }
-    ]
-}
+await loadRoutines()
 
-console.info('\nValidating routine\n')
-
-validateRoutine(routine)
-
-console.info('\nRunning routine\n')
-
-await runRoutine(routine, { a: 'yay' })
-
-console.info('\nStopping plugins\n')
+await run()
 
 await stopPlugins()

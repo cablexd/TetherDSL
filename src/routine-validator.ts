@@ -1,9 +1,9 @@
-import type { ExpressionType, AdvancedExpressionInputSchema, AdvancedExpressionType, ScalarAdvancedExpressionType } from './types/ExpressionType.ts'
-import type { EvaluatorCall, Step, AdvancedExpression } from './types/Expression.ts'
-import type Routine from './types/Routine.ts'
 import CheckScope from './models/CheckScope.ts'
 import { getAction, getEvaluator } from './plugin-manager.ts'
 import { isEvaluatorCall, isPlainObject, isStep } from './type-checking.ts'
+import type { AdvancedExpression, EvaluatorCall, Step } from './types/Expression.ts'
+import type { AdvancedExpressionInputSchema, AdvancedExpressionType, ExpressionType, ScalarAdvancedExpressionType } from './types/ExpressionType.ts'
+import type Routine from './types/Routine.ts'
 
 function mergeTypes(type0: AdvancedExpressionType, type1: AdvancedExpressionType): AdvancedExpressionType {
     if (type0.type === 'array' && type1.type === 'array') {

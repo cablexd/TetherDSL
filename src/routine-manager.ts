@@ -13,6 +13,8 @@ function log(message: string) {
 }
 
 export async function loadRoutines() {
+    log('Loading routines...')
+
     const entries = await readdir('routines', { recursive: true, withFileTypes: true })
 
     for (const entry of entries) {

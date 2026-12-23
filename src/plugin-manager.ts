@@ -9,51 +9,65 @@ import type Plugin from './types/Plugin.ts'
 
 const plugins: Record<string, Plugin> = {} // name, plugin
 
+export async function setupPlugins() {
+    await loadPlugins()
+    await startPlugins()
+}
+
 function log(message: string) {
     if (config.debug.pluginLifecycleLogs) {
         console.info(message)
     }
 }
 
-async function loadPlugin(pluginPath: string) {
-    log(`Loading plugin "${pluginPath}"`)
+async function loadPlugins() {
+    log('Loading plugins...')
 
-    try {
-        const pluginModule = await import(pathToFileURL(path.join(path.resolve(pluginPath), 'index.js')).toString())
-
-        const plugin: Plugin = {
-            name: pluginModule.NAME,
-            configProperties: pluginModule.CONFIG,
-            events: pluginModule.EVENTS,
-            config: (config.pluginConfig as any)[pluginModule.NAME],
-            env: {}, // TODO
-            actions: {},
-            evaluators: {},
-            start: pluginModule.start,
-            stop: pluginModule.stop,
-
-            path: pluginPath,
-            active: false
-        }
-
-        if (plugins[plugin.name] != null) throw new Error(`Duplicate plugin name: "${plugin.name}"`)
-
-        plugins[plugin.name] = plugin
-        log(`Loaded plugin "${pluginPath}"`)
-    } catch (err) {
-        console.error(`An error occured while trying to load plugin "${pluginPath}"`, { cause: err })
-    }
-}
-
-export async function loadPlugins() {
     for (let pluginPath of config.plugins) {
-        await loadPlugin(pluginPath)
+        log(`Loading plugin "${pluginPath}"...`)
+
+        try {
+            const pluginModule = await import(pathToFileURL(path.join(path.resolve(pluginPath), 'index.js')).toString())
+
+            // TODO: assert plugin (validate)
+
+            const plugin: Plugin = {
+                name: pluginModule.NAME,
+                configProperties: pluginModule.CONFIG,
+                events: pluginModule.EVENTS,
+                config: (config.pluginConfig as any)[pluginModule.NAME],
+                env: {}, // TODO
+                actions: {},
+                evaluators: {},
+                start: pluginModule.start,
+                stop: pluginModule.stop,
+
+                path: pluginPath,
+                active: false
+            }
+
+            if (plugins[plugin.name] != null) throw new Error(`Duplicate plugin name: "${plugin.name}"`)
+
+            plugins[plugin.name] = plugin
+            log(`Loaded plugin "${pluginPath}"`)
+
+            log(`Loading actions & evaluators for plugin "${plugin.name}"...`)
+
+            await loadActions(plugin)
+            await loadEvaluators(plugin)
+
+            log(`Loaded actions & evaluators for plugin "${plugin.name}"`)
+        } catch (err) {
+            console.error(`An error occured while trying to load plugin "${pluginPath}"`, { cause: err })
+        }
     }
 }
 
-export async function startPlugins() {
+async function startPlugins() {
+    log('Starting plugins...')
+
     for (let [pluginName, plugin] of Object.entries(plugins)) {
-        log(`Starting plugin "${pluginName}"`)
+        log(`Starting plugin "${pluginName}"...`)
 
         try {
             await plugin.start({
@@ -64,12 +78,6 @@ export async function startPlugins() {
 
             plugin.active = true
             log(`Started plugin "${pluginName}"`)
-            log(`Loading actions & evaluators for plugin "${pluginName}"`)
-
-            await loadActions(plugin)
-            await loadEvaluators(plugin)
-
-            log(`Loaded actions & evaluators for plugin "${pluginName}"`)
         } catch (err) {
             console.error(`Unable to start plugin "${pluginName}": ${(err as Error).message}`)
         }
@@ -132,10 +140,12 @@ async function loadEvaluators(plugin: Plugin) {
 }
 
 export async function stopPlugins() {
+    log('Stopping plugins...')
+
     for (let [pluginName, plugin] of Object.entries(plugins)) {
         if (!plugin.active) continue // never started
 
-        log(`Stopping plugin "${pluginName}"`)
+        log(`Stopping plugin "${pluginName}"...`)
 
         try {
             const plugin = plugins[pluginName]
@@ -149,7 +159,8 @@ export async function stopPlugins() {
 }
 
 export function getPlugin(name: string): Plugin | null {
-    return plugins[name]
+    const plugin = plugins[name]
+    return (plugin != null && plugin.active) ? plugin : null
 }
 
 export function getAction(qualifiedActionName: string): { action: Action | null, plugin: Plugin | null } {

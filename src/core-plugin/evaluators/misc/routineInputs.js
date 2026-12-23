@@ -1,6 +1,6 @@
 export default {
-    name: 'routineInputs',
-    args: {
+    name: 'routineInput',
+    inputSchema: {
         type: 'object',
         properties: {}
     },
@@ -8,6 +8,6 @@ export default {
         return scope.getShared().routineInputSchema
     },
     evaluate: ({ args, scope }) => {
-        return scope.getShared().routineInputs
+        return scope.getShared().routineInput
     }
 }

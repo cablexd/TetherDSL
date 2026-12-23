@@ -1,6 +1,6 @@
 export default {
     name: 'subtract',
-    args: {
+    inputSchema: {
         type: 'object',
         properties: {
             a: {

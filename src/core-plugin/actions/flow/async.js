@@ -1,7 +1,7 @@
 export default {
     name: 'async',
     description: 'Runs a subroutine in parallel to the current subroutine.',
-    args: {
+    inputSchema: {
         type: 'object',
         properties: {
             subroutine: {

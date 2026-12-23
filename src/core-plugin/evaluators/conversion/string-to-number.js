@@ -1,6 +1,6 @@
 export default {
     name: 'stringToNumber',
-    args: {
+    inputSchema: {
         type: 'object',
         properties: {
             value: {

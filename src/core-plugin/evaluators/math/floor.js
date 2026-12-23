@@ -1,6 +1,6 @@
 export default {
     name: 'floor',
-    args: {
+    inputSchema: {
         type: 'object',
         properties: {
             value: {

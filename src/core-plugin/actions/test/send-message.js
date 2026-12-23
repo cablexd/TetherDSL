@@ -1,6 +1,6 @@
 export default {
     name: 'message.send',
-    args: {
+    inputSchema: {
         type: 'object',
         properties: {
             content: {

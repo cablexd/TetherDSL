@@ -1,6 +1,6 @@
 export default {
     name: 'get',
-    args: {
+    inputSchema: {
         type: 'object',
         properties: {
             variable: {

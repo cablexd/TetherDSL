@@ -1,6 +1,6 @@
 export default {
     name: 'not',
-    args: {
+    inputSchema: {
         type: 'object',
         properties: {
             value: {

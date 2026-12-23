@@ -14,7 +14,7 @@ export interface EvaluateContext {
 }
 
 export default interface Evaluator extends Callable {
-    args: ObjectExpressionInputSchema
+    inputSchema: ObjectExpressionInputSchema
 
     // for extra custom validation (after the internal schema validation)
     validateArgs?: (v: {

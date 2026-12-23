@@ -1,37 +1,30 @@
 import { loadPlugins, startPlugins, stopPlugins } from './plugin-manager.ts'
 import { runRoutine } from './routine-executor.ts'
 import { validateRoutine } from './routine-validator.ts'
-import type { Routine } from './types/Routine.ts'
+import type Routine from './types/Routine.ts'
 
 await loadPlugins()
 await startPlugins()
 
 const routine: Routine = {
     name: 'test',
-    inputs: {
+    inputSchema: {
         type: 'object',
-        properties: {}
+        properties: {
+            someText: {
+                type: 'string'
+            }
+        }
     },
     steps: [
-        {
-            action: 'core:set',
-            args: {
-                variable: 'test',
-                value: {
-                    type: 'core:select',
-                    path: '[1]',
-                    value: [[''], [], []]
-                }
-            }
-        },
         {
             action: 'core:message.send',
             args: {
                 content: {
-                    type: 'core:concat',
-                    values: {
-                        type: 'core:get',
-                        variable: 'test'
+                    type: 'core:select',
+                    path: 'someText',
+                    value: {
+                        type: 'core:routineInput'
                     }
                 }
             }
@@ -45,7 +38,7 @@ validateRoutine(routine)
 
 console.info('\nRunning routine\n')
 
-await runRoutine(routine, { someText: 'yay' })
+await runRoutine(routine, { a: 'yay' })
 
 console.info('\nStopping plugins\n')
 

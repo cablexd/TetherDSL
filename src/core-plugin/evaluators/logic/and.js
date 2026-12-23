@@ -1,7 +1,7 @@
 export default {
     name: 'and',
     manualArgEvaluation: true,
-    args: {
+    inputSchema: {
         type: 'object',
         properties: {
             values: {

@@ -1,7 +1,7 @@
 export default {
     name: 'if',
     manualArgEvaluation: true,
-    args: {
+    inputSchema: {
         type: 'object',
         properties: {
             branches: {

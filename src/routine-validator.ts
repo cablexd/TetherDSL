@@ -1,6 +1,6 @@
 import type { ExpressionType, AdvancedExpressionInputSchema, AdvancedExpressionType, ScalarAdvancedExpressionType } from './types/ExpressionType.ts'
 import type { EvaluatorCall, Step, AdvancedExpression } from './types/Expression.ts'
-import type { Routine } from './types/Routine.ts'
+import type Routine from './types/Routine.ts'
 import CheckScope from './models/CheckScope.ts'
 import { getAction, getEvaluator } from './plugin-manager.ts'
 import { isEvaluatorCall, isPlainObject, isStep } from './type-checking.ts'
@@ -49,7 +49,7 @@ function getEvaluatorCallReturnType(evaluatorCall: EvaluatorCall, scope: CheckSc
     if (plugin == null) throw new Error(`Plugin does not exist: "${qualifiedEvaluatorName}"`)
     if (evaluator == null) throw new Error(`Expression type does not exist: "${qualifiedEvaluatorName}"`)
 
-    inferTypeAndValidate(args, evaluator.args, scope)
+    inferTypeAndValidate(args, evaluator.inputSchema, scope)
 
     if (evaluator.validateArgs != null) {
         evaluator.validateArgs({
@@ -217,7 +217,7 @@ function validateStep(step: Step, scope: CheckScope) {
     if (action == null) throw new Error(`Action does not exist: "${qualifiedActionName}"`)
 
     try {
-        inferTypeAndValidate(step.args, action.args, scope)
+        inferTypeAndValidate(step.args, action.inputSchema, scope)
 
         if (action.validateArgs != null) {
             action.validateArgs({
@@ -272,8 +272,8 @@ function validateStep(step: Step, scope: CheckScope) {
 export function validateRoutine(routine: Routine) {
     const scope = new CheckScope()
 
-    if (routine.inputs != null) {
-        scope.getShared().routineInputSchema = routine.inputs
+    if (routine.inputSchema != null) {
+        scope.getShared().routineInputSchema = routine.inputSchema
     }
 
     for (let step of routine.steps) {

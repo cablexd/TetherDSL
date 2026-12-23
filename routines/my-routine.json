@@ -1,10 +1,18 @@
 {
-    "args": {
-
+    "name": "coolRoutine",
+    "inputSchema": {
+        "type": "object",
+        "properties": {}
     },
+    "onEvents": [
+        "core:test"
+    ],
     "steps": [
         {
-            
+            "action": "core:message",
+            "args": {
+                "content": "hello, world!"
+            }
         }
     ]
 }

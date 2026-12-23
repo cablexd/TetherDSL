@@ -1,7 +1,7 @@
 export default {
     name: 'parallel',
     description: 'Runs multiple subroutines in parallel and waits for each one to finish before proceeding.',
-    args: {
+    inputSchema: {
         type: 'object',
         properties: {
             subroutines: {

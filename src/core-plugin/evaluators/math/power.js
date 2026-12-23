@@ -1,6 +1,6 @@
 export default {
     name: 'power',
-    args: {
+    inputSchema: {
         type: 'object',
         properties: {
             base: {

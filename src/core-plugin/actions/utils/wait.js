@@ -1,6 +1,6 @@
 export default {
     name: 'wait',
-    args: {
+    inputSchema: {
         type: 'object',
         properties: {
             ms: {

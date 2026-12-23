@@ -1,7 +1,7 @@
 import type { Expression } from '../types/Expression.ts'
 
 class Shared {
-    public routineInputs: Expression = {}
+    public routineInput: Expression = {}
 }
 
 export default class RunScope {

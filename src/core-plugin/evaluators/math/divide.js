@@ -1,6 +1,6 @@
 export default {
     name: 'divide',
-    args: {
+    inputSchema: {
         type: 'object',
         properties: {
             a: {

@@ -1,0 +1,43 @@
+import { readdir, readFile } from 'node:fs/promises'
+import path from 'node:path'
+import config from '../config.json' with { type: 'json' }
+import { assertRoutine } from './type-checking.ts'
+import type Routine from './types/Routine.ts'
+
+const routines: Record<string, Routine> = {} // name, plugin
+
+function log(message: string) {
+    if (config.debug.routineLifecycleLogs) {
+        console.info(message)
+    }
+}
+
+export async function loadRoutines() {
+    const entries = await readdir('routines', { recursive: true, withFileTypes: true })
+
+    for (const entry of entries) {
+        if (!entry.isFile()) continue
+
+        const filePath = path.join(entry.parentPath, entry.name)
+
+        log(`Loading routine "${filePath}"`)
+
+        try {
+            const raw = await readFile(filePath, 'utf8')
+            const routine = JSON.parse(raw)
+
+            assertRoutine(routine)
+
+            if (routines[routine.name] != null) throw new Error(`Duplicate routine name: "${routine.name}"`)
+
+            routines[routine.name] = routine
+            log(`Loaded routine "${filePath}"`)
+        } catch (err) {
+            console.error(`An error occured while trying to load routine "${filePath}"`, { cause: err })
+        }
+    }
+}
+
+export function getRoutine(name: string): Routine | null {
+    return routines[name]
+}

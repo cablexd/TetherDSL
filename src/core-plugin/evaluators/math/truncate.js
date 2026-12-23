@@ -1,6 +1,6 @@
 export default {
     name: 'truncate',
-    args: {
+    inputSchema: {
         type: 'object',
         properties: {
             value: {

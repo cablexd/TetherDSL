@@ -5,7 +5,7 @@ function parsePath(path) {
 
 export default {
     name: 'select',
-    args: {
+    inputSchema: {
         type: 'object',
         properties: {
             path: {

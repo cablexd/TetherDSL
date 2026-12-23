@@ -1,6 +1,6 @@
 export default {
     name: 'add',
-    args: {
+    inputSchema: {
         type: 'object',
         properties: {
             a: {

@@ -1,7 +1,7 @@
 import type { AdvancedExpression, ConstantAdvancedExpression, ActionArgs, ConstantExpression, EvaluatorCall, Step, EvaluatorArgs, Expression } from './types/Expression.ts'
 import type { EvaluateContext } from './types/Evaluator.ts'
 import type { RunContext } from './types/Action.ts'
-import type { Routine } from './types/Routine.ts'
+import type Routine from './types/Routine.ts'
 import RunScope from './models/RunScope.ts'
 import { isEvaluatorCall, isStep } from './type-checking.ts'
 import { getAction, getEvaluator } from './plugin-manager.ts'
@@ -10,6 +10,8 @@ import type { ExpressionType } from './types/ExpressionType.ts'
 
 async function evaluateEvaluatorCall(expression: EvaluatorCall, scope: RunScope): Promise<ConstantExpression> {
     const { evaluator, plugin } = getEvaluator(expression.type)
+    if (evaluator == null || plugin == null) throw new Error('Unexpected null evaluator or plugin')
+
     const { type: _type, ...args } = expression
     const typedArgs = args as EvaluatorArgs
 
@@ -75,6 +77,7 @@ async function runStep(step: Step, scope: RunScope) {
     if (scope == null) throw new Error('Missing scope')
 
     const { action, plugin } = getAction(step.action)
+    if (action == null || plugin == null) throw new Error('Unexpected null action or plugin')
 
     const context: RunContext = {
         args: step.args,
@@ -124,17 +127,17 @@ async function runStep(step: Step, scope: RunScope) {
 export async function runRoutine(routine: Routine, inputs?: Expression) {
     const scope = new RunScope()
 
-    if (routine.inputs != null) {
+    if (routine.inputSchema != null) {
         // validate and store inputs
         inputs ??= {}
 
         try {
-            inferTypeAndValidate(inputs, routine.inputs, null)
+            inferTypeAndValidate(inputs, routine.inputSchema, null)
         } catch (err) {
-            throw new Error(`Invalid routine inputs for routine "${routine.name}"`, { cause: err })
+            throw new Error(`Invalid input for routine "${routine.name}"`, { cause: err })
         }
 
-        scope.getShared().routineInputs = inputs
+        scope.getShared().routineInput = inputs
     }
 
     for (let step of routine.steps) {

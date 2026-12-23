@@ -1,6 +1,6 @@
 export default {
     name: 'concat',
-    args: {
+    inputSchema: {
         type: 'object',
         properties: {
             values: {

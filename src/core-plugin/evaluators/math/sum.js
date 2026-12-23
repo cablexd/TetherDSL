@@ -1,6 +1,6 @@
 export default {
     name: 'sum',
-    args: {
+    inputSchema: {
         type: 'object',
         properties: {
             values: {

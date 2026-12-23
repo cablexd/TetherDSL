@@ -16,7 +16,7 @@ export interface RunContext {
 }
 
 export default interface Action extends Callable {
-    args: ObjectAdvancedExpressionInputSchema
+    inputSchema: ObjectAdvancedExpressionInputSchema
 
     // for extra custom validation (after the internal schema validation)
     validateArgs?: (v: {

@@ -2,14 +2,17 @@ import type Action from './types/Action.ts'
 import type Callable from './types/Callable.ts'
 import type Evaluator from './types/Evaluator.ts'
 import type { AdvancedExpression, EvaluatorCall, Step } from './types/Expression.ts'
-import type { AdvancedExpressionInputSchema, AdvancedExpressionType, ExpressionInputSchema, ExpressionType, ScalarExpressionInputSchema } from './types/ExpressionType.ts'
+import type { AdvancedExpressionInputSchema, AdvancedExpressionType, ExpressionInputSchema, ExpressionType, RoutineInputSchema, ScalarExpressionInputSchema } from './types/ExpressionType.ts'
+import type Routine from './types/Routine.ts'
 
 export function isPlainObject(value: any): value is Record<PropertyKey, any> {
     return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
-function assertIsCallable(value: any): asserts value is Callable {
-    if (!isPlainObject(value)) throw new Error('Must be object')
+// CALLABLE
+
+function assertCallable(value: any): asserts value is Callable {
+    if (!isPlainObject(value)) throw new Error('Must be an object')
 
     // name
 
@@ -19,19 +22,19 @@ function assertIsCallable(value: any): asserts value is Callable {
 }
 
 export function assertAction(value: any): asserts value is Action {
-    assertIsCallable(value)
+    assertCallable(value)
 
     // args
 
-    if (!('args' in value)) throw new Error('Missing required property "args"')
+    if (!('inputSchema' in value)) throw new Error('Missing required property "inputSchema"')
 
     try {
-        assertAdvancedExpressionInputSchema(value.args)
+        assertAdvancedExpressionInputSchema(value.inputSchema)
     } catch (err) {
-        throw new Error(`Invalid property "args": ${(err as Error).message}`)
+        throw new Error(`Invalid property "inputSchema": ${(err as Error).message}`)
     }
 
-    if (value.args.type !== 'object') throw new Error('Property "args" must have type "object"')
+    if (value.inputSchema.type !== 'object') throw new Error('Property "inputSchema" must have type "object"')
 
     // validateArgs
 
@@ -52,19 +55,19 @@ export function assertAction(value: any): asserts value is Action {
 }
 
 export function assertEvaluator(value: any): asserts value is Evaluator {
-    assertIsCallable(value)
+    assertCallable(value)
 
-    // args
+    // inputSchema
 
-    if (!('args' in value)) throw new Error('Missing required property "args"')
+    if (!('inputSchema' in value)) throw new Error('Missing required property "inputSchema"')
 
     try {
-        assertExpressionInputSchema(value.args)
+        assertExpressionInputSchema(value.inputSchema)
     } catch (err) {
-        throw new Error(`Invalid property "args": ${(err as Error).message}`)
+        throw new Error(`Invalid property "inputSchema": ${(err as Error).message}`)
     }
 
-    if (value.args.type !== 'object') throw new Error('Property "args" must have type "object"')
+    if (value.inputSchema.type !== 'object') throw new Error('Property "inputSchema" must have type "object"')
 
     // validateArgs
 
@@ -104,13 +107,15 @@ export function isScalarExpressionInputSchema(value: AdvancedExpressionInputSche
     return value.type === 'any' || value.type === 'boolean' || value.type === 'integer' || value.type === 'number' || value.type === 'string'
 }
 
-function assertExpressionInputSchemaInternal(value: any, advanced: boolean) {
+function assertExpressionInputSchemaInternal(value: any, validTypes: string[]) {
+
+    // type
+
     if (!isPlainObject(value)) throw new Error('Must be an object')
     if (!('type' in value)) throw new Error('Missing type')
-
-    const validTypes = ['any', 'boolean', 'integer', 'number', 'string', 'array', 'object']
-    if (advanced) validTypes.push('step')
     if (!validTypes.includes(value.type)) throw new Error(`Invalid type "${value.type}"`)
+
+    // type-specific properties
 
     if (value.type === 'array') {
 
@@ -119,7 +124,7 @@ function assertExpressionInputSchemaInternal(value: any, advanced: boolean) {
         if (!('items' in value)) throw new Error('Schema with type "array" missing required property "items"')
         if (!isPlainObject(value.items)) throw new Error('Schema with type "array" property "items" must be an object')
 
-        assertExpressionInputSchemaInternal(value.items, advanced)
+        assertExpressionInputSchemaInternal(value.items, validTypes)
     } else if (value.type === 'object') {
 
         // properties
@@ -128,7 +133,7 @@ function assertExpressionInputSchemaInternal(value: any, advanced: boolean) {
         if (!isPlainObject(value.properties)) throw new Error('Schema with type "object" property "properties" must be an object')
 
         for (let propertySchema of Object.values(value.properties)) {
-            assertExpressionInputSchemaInternal(propertySchema, advanced)
+            assertExpressionInputSchemaInternal(propertySchema, validTypes)
         }
 
         // optional
@@ -141,17 +146,60 @@ function assertExpressionInputSchemaInternal(value: any, advanced: boolean) {
 }
 
 export function assertExpressionType(value: any): asserts value is ExpressionType {
-    assertExpressionInputSchemaInternal(value, false)
+    assertExpressionInputSchemaInternal(value, ['any', 'boolean', 'integer', 'number', 'string', 'array', 'object'])
 }
 
 export function assertAdvancedExpressionType(value: any): asserts value is AdvancedExpressionType {
-    assertExpressionInputSchemaInternal(value, true)
+    assertExpressionInputSchemaInternal(value, ['any', 'boolean', 'integer', 'number', 'string', 'step', 'array', 'object'])
+}
+
+export function assertRoutineInputSchema(value: any): asserts value is RoutineInputSchema {
+    assertExpressionInputSchemaInternal(value, ['boolean', 'integer', 'number', 'string', 'array', 'object'])
 }
 
 export function assertExpressionInputSchema(value: any): asserts value is ExpressionInputSchema {
-    assertExpressionInputSchemaInternal(value, false)
+    assertExpressionInputSchemaInternal(value, ['any', 'boolean', 'integer', 'number', 'string', 'array', 'object'])
 }
 
 export function assertAdvancedExpressionInputSchema(value: any): asserts value is AdvancedExpressionInputSchema {
-    assertExpressionInputSchemaInternal(value, true)
+    assertExpressionInputSchemaInternal(value, ['any', 'boolean', 'integer', 'number', 'string', 'step', 'array', 'object'])
+}
+
+// ROUTINE
+
+export function assertRoutine(value: any): asserts value is Routine {
+    if (!isPlainObject(value)) throw new Error('Must be an object')
+
+    // name
+
+    if (!('name' in value)) throw new Error('Missing required property "name"')
+    if (typeof value.name !== 'string') throw new Error('Property "name" must be a string')
+    if (!/^[a-zA-Z.]+$/.test(value.name)) throw new Error('Property "name" must contain only upper and lower case letters and periods (e.g. "my.coolRoutine")')
+
+    // inputSchema
+
+    if ('inputSchema' in value) {
+        try {
+            assertRoutineInputSchema(value.inputSchema)
+        } catch (err) {
+            throw new Error(`Invalid property "inputSchema": ${(err as Error).message}`)
+        }
+    }
+
+    if (value.inputSchema.type !== 'object') throw new Error('Property "args" must have type "object"')
+
+    // onEvents
+
+    if ('onEvents' in value) {
+        if (!Array.isArray(value.onEvents) || value.onEvents.some(v => typeof v !== 'string')) throw new Error('Property "onEvents" must be a string array')
+    }
+
+    // steps
+
+    if (!('steps' in value)) throw new Error('Missing required property "steps"')
+    if (!Array.isArray(value.steps)) throw new Error('Property "steps" must be an array')
+
+    for (let step of value.steps) {
+        if (!isStep(step)) throw new Error('Invalid property "steps": must be an array of steps')
+    }
 }

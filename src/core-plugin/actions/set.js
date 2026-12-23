@@ -1,7 +1,7 @@
 export default {
     name: 'set',
     manualArgEvaluation: true,
-    args: {
+    inputSchema: {
         type: 'object',
         properties: {
             value: {

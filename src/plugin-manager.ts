@@ -36,10 +36,12 @@ async function loadPlugin(pluginPath: string) {
             active: false
         }
 
+        if (plugins[plugin.name] != null) throw new Error(`Duplicate plugin name: "${plugin.name}"`)
+
         plugins[plugin.name] = plugin
         log(`Loaded plugin "${pluginPath}"`)
     } catch (err) {
-        console.error(`An error occured while trying to load plugin "${pluginPath}": ${(err as Error).message}`)
+        console.error(`An error occured while trying to load plugin "${pluginPath}"`, { cause: err })
     }
 }
 
@@ -94,7 +96,7 @@ async function loadActions(plugin: Plugin) {
 
             plugin.actions[action.name] = action
         } catch (err) {
-            console.error(`Unable to register action "${filePath}" in plugin "${plugin.name}": ${(err as Error).message}`)
+            console.error(`Unable to register action "${filePath}" in plugin "${plugin.name}"`, { cause: err })
         }
     }
 }
@@ -124,7 +126,7 @@ async function loadEvaluators(plugin: Plugin) {
 
             plugin.evaluators[evaluator.name] = evaluator
         } catch (err) {
-            console.error(`Unable to register evaluator "${filePath}" in plugin "${plugin.name}": ${(err as Error).message}`)
+            console.error(`Unable to register evaluator "${filePath}" in plugin "${plugin.name}"`, { cause: err })
         }
     }
 }
@@ -146,20 +148,20 @@ export async function stopPlugins() {
     }
 }
 
-export function getPlugin(name: string): Plugin {
+export function getPlugin(name: string): Plugin | null {
     return plugins[name]
 }
 
-export function getAction(qualifiedActionName: string): { action: Action, plugin: Plugin } {
+export function getAction(qualifiedActionName: string): { action: Action | null, plugin: Plugin | null } {
     const [pluginName, actionName] = qualifiedActionName.split(':')
     const plugin = getPlugin(pluginName)
-    const action = plugin?.actions?.[actionName]
+    const action = plugin?.actions?.[actionName] ?? null
     return { action, plugin }
 }
 
-export function getEvaluator(qualifiedEvaluatorName: string): { evaluator: Evaluator, plugin: Plugin } {
+export function getEvaluator(qualifiedEvaluatorName: string): { evaluator: Evaluator | null, plugin: Plugin | null } {
     const [pluginName, evaluatorName] = qualifiedEvaluatorName.split(':')
     const plugin = getPlugin(pluginName)
-    const evaluator = plugin?.evaluators?.[evaluatorName]
+    const evaluator = plugin?.evaluators?.[evaluatorName] ?? null
     return { evaluator, plugin }
 }

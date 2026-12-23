@@ -1,8 +1,9 @@
 import type { Step } from './Expression.ts'
 import type { ObjectRoutineInputSchema } from './ExpressionType.ts'
 
-export interface Routine {
+export default interface Routine {
     name: string
-    inputs?: ObjectRoutineInputSchema
+    inputSchema?: ObjectRoutineInputSchema
+    onEvents?: string[]
     steps: Step[]
 }

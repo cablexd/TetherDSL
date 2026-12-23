@@ -1,6 +1,6 @@
 export default {
     name: 'printVariable',
-    args: {
+    inputSchema: {
         type: 'object',
         properties: {
             variable: {

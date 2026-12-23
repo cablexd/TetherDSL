@@ -1,6 +1,6 @@
 export default {
     name: 'multiply',
-    args: {
+    inputSchema: {
         type: 'object',
         properties: {
             a: {

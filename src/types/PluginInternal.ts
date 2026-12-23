@@ -1,4 +1,4 @@
-// for internal storage, not actual plugin schema
+// for internal use, not actual plugin schema
 
 import type Action from './Action.ts'
 import type Evaluator from './Evaluator.ts'

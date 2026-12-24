@@ -1,8 +1,3 @@
-function parsePath(path) {
-    if (path === '' || !/^(?:[a-zA-Z][a-zA-Z0-9]*)?(?:\.[a-zA-Z][a-zA-Z0-9]*|\[\d+\])*$/.test(path)) throw new Error(`Malformed path: "${path}"`)
-    return [...path.matchAll(/([^.[\]]+)|\[(\d+)\]/g)].map(([, key, idx]) => idx !== undefined ? Number(idx) : key)
-}
-
 export default {
     name: 'select',
     inputSchema: {
@@ -72,4 +67,9 @@ export default {
 
         return currentValue
     }
+}
+
+function parsePath(path) {
+    if (path === '' || !/^(?:[a-zA-Z][a-zA-Z0-9]*)?(?:\.[a-zA-Z][a-zA-Z0-9]*|\[\d+\])*$/.test(path)) throw new Error(`Malformed path: "${path}"`)
+    return [...path.matchAll(/([^.[\]]+)|\[(\d+)\]/g)].map(([, key, idx]) => idx !== undefined ? Number(idx) : key)
 }

@@ -18,7 +18,8 @@ export default {
                                 type: 'step'
                             }
                         }
-                    }
+                    },
+                    optional: ['condition']
                 }
             }
         }
@@ -35,7 +36,7 @@ export default {
     run: async ({ args, evaluate, runSubroutine }) => {
         for (let i = 0; i < args.branches.length; i++) {
             const branch = args.branches[i]
-            const condition = await evaluate(branch.condition)
+            const condition = (branch.condition == null) ? true : await evaluate(branch.condition)
 
             if (condition) {
                 await runSubroutine(i) // run branch

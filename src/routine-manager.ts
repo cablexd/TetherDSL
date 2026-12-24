@@ -45,6 +45,8 @@ export async function loadRoutines() {
             console.error(`Unable to load routine "${filePath}":`, err)
         }
     }
+
+    log('Loaded routines')
 }
 
 export function getRoutines(): Routine[] {

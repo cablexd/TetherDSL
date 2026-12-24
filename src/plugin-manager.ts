@@ -10,18 +10,13 @@ import type PluginInternal from './types/PluginInternal.ts'
 
 const plugins: Record<string, PluginInternal> = {} // name, plugin
 
-export async function setupPlugins() {
-    await loadPlugins()
-    await startPlugins()
-}
-
 function log(message: string) {
     if (config.debug.pluginLifecycleLogs) {
         console.info(message)
     }
 }
 
-async function loadPlugins() {
+export async function loadPlugins() {
     log('Loading plugins...')
 
     for (let pluginPath of config.plugins) {
@@ -61,9 +56,11 @@ async function loadPlugins() {
             console.error(`An error occured while trying to load plugin "${pluginPath}":`, err)
         }
     }
+
+    log('Loaded plugins')
 }
 
-async function startPlugins() {
+export async function startPlugins() {
     log('Starting plugins...')
 
     for (let [pluginName, plugin] of Object.entries(plugins)) {
@@ -87,6 +84,8 @@ async function startPlugins() {
             console.error(`Unable to start plugin "${pluginName}": ${(err as Error).message}`)
         }
     }
+
+    log('Started plugins')
 }
 
 async function loadActions(plugin: PluginInternal) {

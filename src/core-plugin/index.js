@@ -18,8 +18,7 @@ export async function start({ config, fireEvent }) {
         fireEvent('test', {
             someText: 'is this working'
         })
-    }, 3000)
-
+    }, 10 * 1000)
 }
 
 export async function stop() { }

@@ -19,6 +19,7 @@ export default interface Action extends Callable {
     // for extra custom validation (after the internal schema validation)
     validateArgs?: (v: {
         args: ActionArgs
+        config: Record<string, any>
         getType: (arg: AdvancedExpression) => AdvancedExpressionType
     }) => void
 

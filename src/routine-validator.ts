@@ -54,6 +54,7 @@ function getEvaluatorCallReturnType(evaluatorCall: EvaluatorCall, scope: CheckSc
     if (evaluator.validateArgs != null) {
         evaluator.validateArgs({
             args,
+            config: plugin.config,
             getType: expression => inferTypeAndValidate(expression, null, scope) as ExpressionType
         })
     }
@@ -222,6 +223,7 @@ function validateStep(step: Step, scope: CheckScope) {
         if (action.validateArgs != null) {
             action.validateArgs({
                 args: step.args,
+                config: plugin.config,
                 getType: expression => inferTypeAndValidate(expression, null, scope)
             })
         }

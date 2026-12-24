@@ -17,7 +17,8 @@ export default interface Evaluator extends Callable {
 
     // for extra custom validation (after the internal schema validation)
     validateArgs?: (v: {
-        args: EvaluatorArgs
+        args: EvaluatorArgs,
+        config: Record<string, any>
         getType: (arg: Expression) => ExpressionType
     }) => void
 

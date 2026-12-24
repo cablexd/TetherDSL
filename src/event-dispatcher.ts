@@ -40,7 +40,7 @@ export async function dispatchEvent(unqualifiedEventName: string, senderPlugin: 
             // validated during routine loading
             await runRoutine(routine, args)
         } catch (err) {
-            console.error(`Unable to run routine "${routine.name}" on event "${qualifiedEventName}":`, err)
+            console.error(`Error occured during routine "${routine.name}" on event "${qualifiedEventName}":`, err)
         }
     }
 }

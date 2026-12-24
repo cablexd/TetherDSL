@@ -47,7 +47,9 @@ export function assertPlugin(value: any): asserts value is Plugin {
     if (!('EVENTS' in value)) throw new Error('Missing required field "EVENTS"')
     if (!isPlainObject(value.EVENTS)) throw new Error('Field "EVENTS" must be an object')
 
-    for (let v of Object.values(value.EVENTS)) {
+    for (let [k, v] of Object.entries(value.EVENTS)) {
+        if (!/^[a-zA-Z.]+$/.test(k)) throw new Error(`Name of events in field "EVENTS" must contain only upper and lower case letters and periods: "${k}"`)
+
         try {
             assertExpressionType(v)
         } catch (err) {

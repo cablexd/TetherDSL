@@ -2,20 +2,18 @@ import { loadPlugins, startPlugins } from './plugin-manager.ts'
 import { loadRoutines } from './routine-manager.ts'
 import config from '../config.json' with { type: 'json' }
 
-function log(message: string) {
-    if (config.debug.pluginLifecycleLogs) {
-        console.info(message)
-    }
+function log(message: string, condition: boolean) {
+    if (condition) console.info(message)
 }
 
 await loadPlugins()
 
-log('')
+log('', config.debug.pluginLifecycleLogs)
 
 await startPlugins()
 
-log('')
+log('', config.debug.pluginLifecycleLogs)
 
 await loadRoutines()
 
-log('')
+log('', config.debug.routineLifecycleLogs)

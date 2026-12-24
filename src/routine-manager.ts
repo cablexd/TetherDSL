@@ -1,9 +1,9 @@
-import { readdir, readFile } from 'node:fs/promises'
+import { mkdir, readdir, readFile } from 'node:fs/promises'
 import path from 'node:path'
 import config from '../config.json' with { type: 'json' }
+import { validateRoutine } from './routine-validator.ts'
 import { assertRoutine } from './type-checking.ts'
 import type Routine from './types/Routine.ts'
-import { validateRoutine } from './routine-validator.ts'
 
 const routines: Record<string, Routine> = {} // name, plugin
 
@@ -16,6 +16,7 @@ function log(message: string) {
 export async function loadRoutines() {
     log('Loading routines...')
 
+    await mkdir('routines', { recursive: true })
     const entries = await readdir('routines', { recursive: true, withFileTypes: true })
 
     for (const entry of entries) {

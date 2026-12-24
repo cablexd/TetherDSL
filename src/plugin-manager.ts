@@ -1,13 +1,13 @@
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { parseEnv } from 'node:util'
 import config from '../config.json' with { type: 'json' }
 import { dispatchEvent } from './event-dispatcher.ts'
 import { assertAction, assertEvaluator, assertPlugin } from './type-checking.ts'
 import type Action from './types/Action.ts'
 import type Evaluator from './types/Evaluator.ts'
 import type PluginInternal from './types/PluginInternal.ts'
-import { parseEnv } from 'node:util'
 
 const plugins: Record<string, PluginInternal> = {} // name, plugin
 

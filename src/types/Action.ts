@@ -7,6 +7,7 @@ import type { AdvancedExpressionType, ObjectAdvancedExpressionInputSchema } from
 export interface RunContext {
     args: ActionArgs
     config: Record<string, any>
+    env: Record<string, string>
     evaluate: null | ((value: Expression) => Promise<ConstantExpression>)
     runSubroutine: (key: PropertyKey) => Promise<void>
     scope: RunScope
@@ -17,14 +18,14 @@ export default interface Action extends Callable {
 
     // for extra custom validation (after the internal schema validation)
     validateArgs?: (v: {
-        args: ActionArgs,
+        args: ActionArgs
         getType: (arg: AdvancedExpression) => AdvancedExpressionType
     }) => void
 
     // a hook that runs after arguments have been validated - used best for interacting with scope
     onValidate?: (v: {
-        args: ActionArgs,
-        getType: (arg: AdvancedExpression) => AdvancedExpressionType,
+        args: ActionArgs
+        getType: (arg: AdvancedExpression) => AdvancedExpressionType
         scope: CheckScope
     }) => void
 

@@ -18,6 +18,7 @@ async function evaluateEvaluatorCall(expression: EvaluatorCall, scope: RunScope)
     const context: EvaluateContext = {
         args: typedArgs,
         config: plugin.config,
+        env: plugin.envValues,
         evaluate: null,
         scope
     }
@@ -81,6 +82,7 @@ async function runStep(step: Step, scope: RunScope) {
     const context: RunContext = {
         args: step.args,
         config: plugin.config,
+        env: plugin.envValues,
         scope,
         evaluate: null,
         runSubroutine: async (routineKey: PropertyKey) => {

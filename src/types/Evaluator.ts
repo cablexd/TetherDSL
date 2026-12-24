@@ -7,6 +7,7 @@ import type { ExpressionType, ObjectExpressionInputSchema } from './ExpressionTy
 export interface EvaluateContext {
     args: EvaluatorArgs
     config: Record<string, any>
+    env: Record<string, string>
     evaluate: null | ((value: Expression) => Promise<ConstantExpression>)
     scope: RunScope
 }
@@ -16,14 +17,14 @@ export default interface Evaluator extends Callable {
 
     // for extra custom validation (after the internal schema validation)
     validateArgs?: (v: {
-        args: EvaluatorArgs,
+        args: EvaluatorArgs
         getType: (arg: Expression) => ExpressionType
     }) => void
 
     // get the evaluator's return type: if provided as a constant value, the following shorthand values can be returned directly: "boolean", "integer", "number", "string"
     returnType: ExpressionType | ((v: {
-        args: EvaluatorArgs,
-        getType: (arg: Expression) => ExpressionType,
+        args: EvaluatorArgs
+        getType: (arg: Expression) => ExpressionType
         scope: CheckScope
     }) => ExpressionType)
 

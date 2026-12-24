@@ -2,6 +2,8 @@ export const NAME = 'core'
 
 export const CONFIG_SCHEMA = {}
 
+export const ENV = {}
+
 export const EVENTS = {
     'test': {
         type: 'object',

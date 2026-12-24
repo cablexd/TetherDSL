@@ -1,4 +1,4 @@
-import { readdir, readFile } from 'node:fs/promises'
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import config from '../config.json' with { type: 'json' }
@@ -7,6 +7,7 @@ import { assertAction, assertEvaluator, assertPlugin } from './type-checking.ts'
 import type Action from './types/Action.ts'
 import type Evaluator from './types/Evaluator.ts'
 import type PluginInternal from './types/PluginInternal.ts'
+import { parseEnv } from 'node:util'
 
 const plugins: Record<string, PluginInternal> = {} // name, plugin
 
@@ -16,8 +17,27 @@ function log(message: string) {
     }
 }
 
+async function createEnvFile(plugin: PluginInternal) {
+    const filePath = path.resolve('env', `${plugin.name}.env`)
+    await mkdir(path.dirname(filePath), { recursive: true })
+
+    const content = Object.entries(plugin.envKeys).map(([key, description]) => `${key}=${description}`).join('\n')
+
+    try {
+        await writeFile(filePath, content, { encoding: 'utf8', flag: 'wx' })
+    } catch (err) {
+        if ((err as NodeJS.ErrnoException).code !== 'EEXIST') throw err // throws error if file already existed -> ignore it
+    }
+
+    const fileContent = await readFile(filePath, 'utf8')
+    const env = parseEnv(fileContent)
+    plugin.envValues = env as Record<string, string>
+}
+
 export async function loadPlugins() {
     log('Loading plugins...')
+
+    await mkdir('env', { recursive: true }) // create env directory
 
     for (let pluginPath of config.plugins) {
         log(`Loading plugin "${pluginPath}"...`)
@@ -32,6 +52,8 @@ export async function loadPlugins() {
                 configSchema: pluginModule.CONFIG_SCHEMA,
                 events: pluginModule.EVENTS,
                 config: (config.pluginConfig as any)[pluginModule.NAME],
+                envKeys: pluginModule.ENV,
+                envValues: {},
                 actions: {},
                 evaluators: {},
                 start: pluginModule.start,
@@ -42,6 +64,8 @@ export async function loadPlugins() {
             }
 
             if (plugins[plugin.name] != null) throw new Error(`Duplicate plugin name: "${plugin.name}"`)
+
+            await createEnvFile(plugin)
 
             plugins[plugin.name] = plugin
             log(`Loaded plugin "${pluginPath}"`)
@@ -69,6 +93,7 @@ export async function startPlugins() {
         try {
             await plugin.start({
                 config: (config.pluginConfig as any)[plugin.name] as any,
+                env: plugin.envValues,
                 fireEvent: async (eventName, args) => {
                     try {
                         await dispatchEvent(eventName, plugin, args)

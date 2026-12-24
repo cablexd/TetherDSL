@@ -88,8 +88,19 @@ export async function startPlugins() {
     log('Started plugins')
 }
 
+async function getDescendantFilesInDirectory(directory: string) {
+    try {
+        return await readdir(directory, { recursive: true, withFileTypes: true })
+    } catch (err) {
+        const code = (err as NodeJS.ErrnoException).code
+        if (code !== 'ENOENT' && code !== 'ENOTDIR') throw err
+    }
+
+    return []
+}
+
 async function loadActions(plugin: PluginInternal) {
-    const entries = await readdir(`${plugin.path}/actions`, { recursive: true, withFileTypes: true })
+    const entries = await getDescendantFilesInDirectory(path.join(plugin.path, 'actions'))
 
     for (const entry of entries) {
         if (!entry.isFile()) continue
@@ -114,7 +125,7 @@ async function loadActions(plugin: PluginInternal) {
 }
 
 async function loadEvaluators(plugin: PluginInternal) {
-    const entries = await readdir(`${plugin.path}/evaluators`, { recursive: true, withFileTypes: true })
+    const entries = await getDescendantFilesInDirectory(path.join(plugin.path, 'evaluators'))
 
     for (const entry of entries) {
         if (!entry.isFile()) continue
